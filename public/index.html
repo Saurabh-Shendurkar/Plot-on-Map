@@ -1,25 +1,57 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.css">
     <title>Map</title>
 </head>
+
 <body>
-    <div id="map" style="height: 90vh;"></div>
+    <div id="map" style="height: 95vh;"></div>
 </body>
-    <script type="importmap">
+<script type="importmap">
 		{"imports": {"leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.js"}}
 	</script>
-    <script type="module">
-		import {LeafletMap, TileLayer, Marker} from 'leaflet';
-        const map = new LeafletMap('map').setView([51.505, -0.09], 13);
-        new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-	        maxZoom: 19,
-	        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        }).addTo(map);
-        const marker = new Marker([51.5, -0.09]).addTo(map);
-		// the map code goes here
-	</script>
+<script type="module">
+    import { LeafletMap, TileLayer, Marker } from 'leaflet';
+    let map = new LeafletMap('map').setView([51.505, -0.09], 13);
+    new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+    function getUserCurrentLocation() {
+        return new Promise((res, rej) => {
+            if ('geolocation' in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude
+                        const long = position.coords.longitude
+                        res({ lat, long })
+                    },
+                    (err) => rej(err)
+                )
+            } else {
+                alert('geolocation is not available in this browser')
+            }
+        })
+    }
+    let myCurrentLocation = null
+    async function main() {
+        setInterval(async () => {
+            const usersLocation = await getUserCurrentLocation()
+            if (!myCurrentLocation) {
+                myCurrentLocation = new Marker([usersLocation.lat, usersLocation.long])
+                myCurrentLocation
+                    .addTo(map)
+                    .bindPopup('You are here')
+            } else {
+                myCurrentLocation.setLatLng([usersLocation.lat, usersLocation.long])
+            }
+        }, 10 * 1000)
+    }
+    main()
+</script>
+
 </html>
