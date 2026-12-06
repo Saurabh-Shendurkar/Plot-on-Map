@@ -23,6 +23,18 @@
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
+
+    const remoteMarkers= new Map()
+    socket.on("server:location:update",(data)=>{
+        const {id, lat , long}= data
+        if(!remoteMarkers.has(id)){
+           const marker=new Marker([lat, long]).addTo(map).bindPopup(id)
+           remoteMarkers.set(id, marker)
+        }else{
+            const exsitingMarker= remoteMarkers.get(id)
+            exsitingMarker.setLatLng([lat, long])
+        }
+    })
     function getUserCurrentLocation() {
         return new Promise((res, rej) => {
             if ('geolocation' in navigator) {
