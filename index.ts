@@ -22,7 +22,7 @@ const main = async () => {
 
         socket.on('user-location-change',(userLocation)=>{
             const {lat, long}= userLocation
-            console.log(`userLocation: { latitude : ${lat}, longitude : ${long}  }`)
+            console.log(`[socketId:${socket.id}] userLocation: { latitude : ${lat}, longitude : ${long}  }`)
         })
     })
 

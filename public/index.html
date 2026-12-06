@@ -41,18 +41,27 @@
     }
     let myCurrentLocation = null
     async function main() {
-        setInterval(async () => {
-            const usersLocation = await getUserCurrentLocation()
-            socket.emit('user-location-change', usersLocation)
-            if (!myCurrentLocation) {
-                myCurrentLocation = new Marker([usersLocation.lat, usersLocation.long])
-                myCurrentLocation
-                    .addTo(map)
-                    .bindPopup('You are here')
-            } else {
-                myCurrentLocation.setLatLng([usersLocation.lat, usersLocation.long])
+        async function updateLocation() {
+            try {
+                const usersLocation = await getUserCurrentLocation()
+                socket.emit('user-location-change', usersLocation)
+                console.log(usersLocation)
+                if (!myCurrentLocation) {
+                    myCurrentLocation = new Marker([usersLocation.lat, usersLocation.long])
+                    myCurrentLocation
+                        .addTo(map)
+                        .bindPopup('You are here')
+                } else {
+                    myCurrentLocation.setLatLng([usersLocation.lat, usersLocation.long])
+                }
+            } catch (err) {
+                console.error('Unable to get current location:', err)
+            } finally {
+                setTimeout(updateLocation, 5 * 1000)
             }
-        }, 5 * 1000)
+        }
+
+        setTimeout(updateLocation, 5 * 1000)
     }
     main()
 </script>
