@@ -14,9 +14,11 @@
 <script type="importmap">
 		{"imports": {"leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.js"}}
 	</script>
+<script src="/socket.io/socket.io.js"></script>
 <script type="module">
     import { LeafletMap, TileLayer, Marker } from 'leaflet';
     let map = new LeafletMap('map').setView([51.505, -0.09], 13);
+    const socket = io();
     new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -41,6 +43,7 @@
     async function main() {
         setInterval(async () => {
             const usersLocation = await getUserCurrentLocation()
+            socket.emit('user-location-change', usersLocation)
             if (!myCurrentLocation) {
                 myCurrentLocation = new Marker([usersLocation.lat, usersLocation.long])
                 myCurrentLocation
@@ -49,7 +52,7 @@
             } else {
                 myCurrentLocation.setLatLng([usersLocation.lat, usersLocation.long])
             }
-        }, 10 * 1000)
+        }, 5 * 1000)
     }
     main()
 </script>

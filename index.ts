@@ -8,8 +8,8 @@ const PORT = process.env.PORT ?? 8000
 const main = async () => {
     const app = express()
     const server = http.createServer(app) 
-    const socket = new Server()
-    socket.attach(server)
+    const io = new Server()
+    io.attach(server)
 
     app.use(express.static(path.resolve("./public")))
     server.listen(PORT, () => {
@@ -17,6 +17,14 @@ const main = async () => {
     })
 
     //socket handlers
+    io.on("connection",(socket)=>{
+        console.log(`${socket.id} connected`)
+
+        socket.on('user-location-change',(userLocation)=>{
+            const {lat, long}= userLocation
+            console.log(`userLocation: { latitude : ${lat}, longitude : ${long}  }`)
+        })
+    })
 
     //express handlers
 }
