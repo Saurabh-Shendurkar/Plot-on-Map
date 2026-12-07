@@ -28,7 +28,8 @@
     socket.on("server:location:update",(data)=>{
         const {id, lat , long}= data
         if(!remoteMarkers.has(id)){
-           const marker=new Marker([lat, long]).addTo(map).bindPopup(id)
+           const marker=new Marker([lat, long])
+           marker.addTo(map).bindPopup(id)
            remoteMarkers.set(id, marker)
         }else{
             const exsitingMarker= remoteMarkers.get(id)
